@@ -121,7 +121,7 @@ final class SubscriberCookieFactoryTest extends TestCase
         $cookie = $this->factory()->createCookie('a-token');
 
         self::assertSame('__Secure-mercure_access_token', $cookie->getName(), 'Le nom que le hub lit, pas un nom à part.');
-        self::assertSame('/.well-known/mercure', $cookie->getPath(), 'Le cookie ne doit pas être envoyé à toute l\'application.');
+        self::assertSame('/.well-known/mercure', $cookie->getPath(), "Le cookie ne doit pas être envoyé à toute l'application.");
         self::assertTrue($cookie->isHttpOnly(), 'Le jeton est pour la connexion du navigateur, pas pour du JS.');
         self::assertTrue($cookie->isSecure());
         self::assertSame(Cookie::SAMESITE_STRICT, $cookie->getSameSite());

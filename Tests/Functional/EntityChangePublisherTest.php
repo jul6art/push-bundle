@@ -79,7 +79,7 @@ final class EntityChangePublisherTest extends AbstractFunctionalTestCase
         self::assertSame(
             ['type', 'iri', 'id', 'action', 'topic', 'at', 'actorId', 'etag'],
             array_keys($payload),
-            'La charge utile doit se limiter à ces clés — un abonné refetch via l\'API.',
+            "La charge utile doit se limiter à ces clés — un abonné refetch via l'API.",
         );
         self::assertStringNotContainsString('confidentiel', json_encode($payload, \JSON_THROW_ON_ERROR));
     }
@@ -202,7 +202,7 @@ final class EntityChangePublisherTest extends AbstractFunctionalTestCase
         $this->entityManager->flush();
 
         $payloads = $this->drain();
-        self::assertCount(1, $payloads, 'Une rafale ne doit produire qu\'un événement.');
+        self::assertCount(1, $payloads, "Une rafale ne doit produire qu'un événement.");
         self::assertSame('bulk', $payloads[0]['action']);
         self::assertSame(EntityChangePublisher::BURST_THRESHOLD + 1, $payloads[0]['count']);
     }
@@ -276,7 +276,7 @@ final class EntityChangePublisherTest extends AbstractFunctionalTestCase
      */
     public function testABatchIsAnnouncedWithoutItsEntities(): void
     {
-        $representative = $this->persist(new Article('Un parmi d\'autres'));
+        $representative = $this->persist(new Article("Un parmi d'autres"));
         $this->drain();
 
         $this->publisher->announceBulk($representative, 250);
@@ -285,7 +285,7 @@ final class EntityChangePublisherTest extends AbstractFunctionalTestCase
         self::assertSame('Article', $payload['type']);
         self::assertSame('bulk', $payload['action']);
         self::assertSame(250, $payload['count']);
-        self::assertNull($payload['id'], 'Le représentant n\'est pas le lot : son identifiant ne part pas.');
+        self::assertNull($payload['id'], "Le représentant n'est pas le lot : son identifiant ne part pas.");
     }
 
     public function testAnEmptyBatchPublishesNothing(): void

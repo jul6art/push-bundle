@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Rector\CodeQuality\Rector\ClassMethod\LocallyCalledStaticMethodToNonStaticRector;
 use Rector\Config\RectorConfig;
 use Rector\PHPUnit\PHPUnit120\Rector\Class_\AllowMockObjectsForDataProviderRector;
 
@@ -27,15 +26,14 @@ return RectorConfig::configure()
         codeQuality: true,
         typeDeclarations: true,
         privatization: true,
-        earlyReturn: true,
+        // codingStyle: since Rector 2.9, earlyReturn is deprecated and its rules live in codeQuality and codingStyle.
+        codingStyle: true,
         doctrineCodeQuality: true,
         symfonyCodeQuality: true,
     )
     ->withAttributesSets(symfony: true, doctrine: true, phpunit: true)
     ->withComposerBased(doctrine: true, symfony: true, phpunit: true)
     ->withSkip([
-        // Pure helpers are deliberately static: it documents that they touch no state.
-        LocallyCalledStaticMethodToNonStaticRector::class,
         // Adds #[AllowMockObjectsWithoutExpectations] to data-provider tests that use
         // no mock at all, so the attribute would suppress a check nothing triggers.
         AllowMockObjectsForDataProviderRector::class,
