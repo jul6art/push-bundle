@@ -19,7 +19,12 @@ use Jul6Art\PushBundle\Mercure\SubscriptionProviderInterface;
 use Jul6Art\PushBundle\Mercure\TopicPrefix;
 use Jul6Art\PushBundle\Message\EntityAsyncEvent;
 use Jul6Art\PushBundle\Twig\JwtTokenExtension;
+use Jul6Art\PushBundle\WebPush\Command\GenerateVapidKeysCommand;
+use Jul6Art\PushBundle\WebPush\VapidKeys;
+use Jul6Art\PushBundle\WebPush\WebPushSender;
+use Jul6Art\PushBundle\WebPush\WebPushSenderInterface;
 use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
+use Minishlink\WebPush\WebPush;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\Console\ConsoleEvents;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -61,6 +66,40 @@ class PushExtension extends Extension implements PrependExtensionInterface
         $mercure = \is_array($config['mercure'] ?? null) ? $config['mercure'] : [];
 
         $this->registerMercure($container, $mercure);
+        $this->registerWebPush($container, \is_array($config['web_push'] ?? null) ? $config['web_push'] : []);
+    }
+
+    /**
+     * Web push, only when the application asks for it: its keys, its sender, the command that writes the keys.
+     *
+     * @param array<mixed> $config
+     */
+    private function registerWebPush(ContainerBuilder $container, array $config): void
+    {
+        if (true !== ($config['enabled'] ?? false)) {
+            return;
+        }
+        if (!class_exists(WebPush::class)) {
+            throw new \LogicException('push.web_push needs minishlink/web-push: composer require minishlink/web-push.');
+        }
+        $subject = $config['subject'] ?? null;
+        if (!\is_string($subject) || '' === $subject) {
+            throw new \LogicException('push.web_push.subject is required: a mailto: or an https:// address the push services may reach.');
+        }
+
+        $container->register(VapidKeys::class, VapidKeys::class)
+            ->setArgument('$file', $config['keys_file'] ?? '%kernel.project_dir%/config/push/vapid.json');
+        $container->register(WebPushSender::class, WebPushSender::class)
+            ->setArguments([
+                new Reference(VapidKeys::class),
+                new Reference('http_client'),
+                $subject,
+                new Reference('logger', ContainerInterface::IGNORE_ON_INVALID_REFERENCE),
+            ]);
+        $container->setAlias(WebPushSenderInterface::class, WebPushSender::class);
+        $container->register(GenerateVapidKeysCommand::class, GenerateVapidKeysCommand::class)
+            ->setArgument('$keys', new Reference(VapidKeys::class))
+            ->addTag('console.command', ['command' => 'push:web-push:keys', 'description' => "Writes the application's VAPID key pair for web push"]);
     }
 
     /**

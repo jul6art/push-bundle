@@ -28,6 +28,8 @@
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.3.4",
         "friendsofphp/php-cs-fixer": "^3.95.27",
+        "minishlink/web-push": "^11.0.1",
+        "nyholm/psr7": "^1.8",
         "phpstan/extension-installer": "^1.4.3",
         "phpstan/phpstan": "^2.3.4",
         "phpstan/phpstan-doctrine": "^2.0.28",
@@ -35,7 +37,9 @@
         "phpstan/phpstan-symfony": "^2.1.1",
         "phpunit/phpunit": "^13.4.5",
         "rector/rector": "^2.9.6",
+        "symfony/filesystem": "^7.4 || ^8.0",
         "symfony/framework-bundle": "^7.4 || ^8.0",
+        "symfony/http-client": "^7.4 || ^8.0",
         "symfony/phpunit-bridge": "^7.4 || ^8.0",
         "symfony/var-dumper": "^7.4 || ^8.0"
     },
@@ -92,6 +96,7 @@
     "suggest": {
         "symfony/security-bundle": "Required by Controller\\MercureTokenController, the subscriber endpoint (registered only with it; jul6art/core-bundle already requires it)",
         "lexik/jwt-authentication-bundle": "Required by Twig\\JwtTokenExtension — the jwt_token() function that lets front-end widgets authenticate their API calls",
-        "twig/twig": "Required by Twig\\JwtTokenExtension (registered only when Twig is present)"
+        "twig/twig": "Required by Twig\\JwtTokenExtension (registered only when Twig is present)",
+        "minishlink/web-push": "Required by WebPush\\WebPushSender, the web push the application sends itself (push.web_push.enabled; registered only then), with symfony/http-client, a PSR-17 factory (nyholm/psr7) and symfony/filesystem"
     }
 }

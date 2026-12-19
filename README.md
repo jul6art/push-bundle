@@ -579,6 +579,53 @@ application configures `mercure.hubs`; without it, `#[BroadcastableEntity]` emit
 reports nothing. That is deliberate — an application can install this bundle for its Messenger
 side alone — but it means "my events never arrive" and "I never configured a hub" look identical.
 
+Web push
+--------
+
+Pushes sent by the application itself to its users' browsers and installed apps: the payload encrypted for the device
+(RFC 8291, `aes128gcm`), signed with the application's VAPID key, handed to the push service the browser named — no
+aggregation service between. Off unless enabled; it needs `minishlink/web-push`, `symfony/http-client` and a PSR-17
+factory (`nyholm/psr7`):
+
+```shell
+composer require minishlink/web-push nyholm/psr7
+```
+
+```yaml
+# config/packages/push.yaml
+push:
+    web_push:
+        enabled: true
+        # Who the push services may reach about your pushes: a mailto: or an https:// address.
+        subject: '%env(DEFAULT_URI)%'
+        # Where the key pair lives — never versioned.
+        keys_file: '%kernel.project_dir%/config/push/vapid.json'
+```
+
+Write the key pair once per application and environment (a new pair makes every device subscribe again):
+
+```shell
+bin/console push:web-push:keys --skip-if-exists
+```
+
+`VapidKeys::publicKey()` is what the browser needs to subscribe (`applicationServerKey`). Store what it hands back —
+the endpoint and its `p256dh` and `auth` keys — as you like, then send:
+
+```php
+use Jul6Art\PushBundle\WebPush\WebPushDelivery;
+use Jul6Art\PushBundle\WebPush\WebPushSenderInterface;
+use Jul6Art\PushBundle\WebPush\WebPushSubscription;
+
+$delivery = $sender->send(new WebPushSubscription($device->endpoint, $device->p256dh, $device->auth), json_encode($payload));
+
+if (WebPushDelivery::Gone === $delivery) {
+    // The push service says the device is gone (404, 410): forget its subscription.
+}
+```
+
+The sender never throws: a push service out of reach or refusing is logged and reported `Failed`, bounded by a
+10-second deadline; send from a Messenger handler to keep requests fast.
+
 Quality assurance
 -----------------
 

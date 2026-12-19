@@ -39,6 +39,11 @@ final class ConfigurationTest extends TestCase
                     'access' => 'IS_AUTHENTICATED_FULLY',
                 ],
             ],
+            'web_push' => [
+                'enabled' => false,
+                'keys_file' => '%kernel.project_dir%/config/push/vapid.json',
+                'subject' => null,
+            ],
             'routing' => [],
         ], $this->process([]));
     }
