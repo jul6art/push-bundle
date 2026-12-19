@@ -322,7 +322,13 @@ class PushExtension extends Extension implements PrependExtensionInterface
      */
     private function resolveConfig(ContainerBuilder $container): array
     {
-        $configs = $container->resolveEnvPlaceholders($container->getExtensionConfig($this->getAlias()), true);
+        // Only what prepend() reads is resolved: an environment variable elsewhere — a file path that holds one which
+        // may be empty, `%env(default::TOKEN)%` — is left for the container to resolve when the service is built.
+        $configs = array_map(
+            static fn (mixed $config): mixed => \is_array($config) ? array_diff_key($config, ['mercure' => true, 'web_push' => true]) : $config,
+            $container->getExtensionConfig($this->getAlias()),
+        );
+        $configs = $container->resolveEnvPlaceholders($configs, true);
 
         $config = $this->processConfiguration(new Configuration(), \is_array($configs) ? $configs : []);
 

@@ -52,6 +52,19 @@ final class WebPushExtensionTest extends TestCase
         $this->load(['web_push' => ['enabled' => true]]);
     }
 
+    public function testAnEnvironmentVariableInItsPathWaitsForTheContainer(): void
+    {
+        $container = new ContainerBuilder(new ParameterBag(['kernel.bundles' => ['CoreBundle' => CoreBundle::class], 'kernel.environment' => 'test']));
+        $extension = new PushExtension();
+        $container->registerExtension($extension);
+        $container->loadFromExtension('push', ['web_push' => ['enabled' => true, 'subject' => 'mailto:push@example.test', 'keys_file' => '/srv/var/push/test%env(default::TEST_TOKEN)%/vapid.json']]);
+
+        // An empty TEST_TOKEN, as in a run without parallel runners: prepend() reads nothing of web_push.
+        $extension->prepend($container);
+
+        self::assertSame([['web_push' => ['enabled' => true, 'subject' => 'mailto:push@example.test', 'keys_file' => '/srv/var/push/test%env(default::TEST_TOKEN)%/vapid.json']]], \array_slice($container->getExtensionConfig('push'), -1));
+    }
+
     /**
      * @param array<string, mixed> $config
      */
