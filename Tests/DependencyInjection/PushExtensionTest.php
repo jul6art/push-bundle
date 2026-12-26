@@ -168,7 +168,7 @@ final class PushExtensionTest extends TestCase
     private function messenger(ContainerBuilder $container): array
     {
         foreach ($container->getExtensionConfig('framework') as $frameworkConfig) {
-            if (isset($frameworkConfig['messenger']) && \is_array($frameworkConfig['messenger'])) {
+            if (\is_array($frameworkConfig) && isset($frameworkConfig['messenger']) && \is_array($frameworkConfig['messenger'])) {
                 return $frameworkConfig['messenger'];
             }
         }
